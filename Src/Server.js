@@ -9,11 +9,19 @@ dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
 
-app.use(cors());
+app.use(
+    cors({
+      origin: "http://localhost:5173", // frontend
+      methods: ["GET", "POST", "PUT", "DELETE"],
+      allowedHeaders: ["Content-Type"],
+    })
+  );
+
 app.use(express.json());
 
 // ✅ Signup
 app.post("/signup", async (req, res) => {
+  console.log("✅ /signup request received:", req.body);
   const { name, email, password } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -22,6 +30,7 @@ app.post("/signup", async (req, res) => {
     });
     res.json(user);
   } catch (err) {
+    console.error("❌ Signup error:", err);
     res.status(400).json({ error: "Email already exists" });
   }
 });
@@ -42,8 +51,10 @@ app.post("/login", async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
+
     res.json({ message: "Login successful", token });
   } catch (err) {
+    console.error("❌ Login error:", err);
     res.status(500).json({ error: "Something went wrong" });
   }
 });
